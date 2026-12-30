@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>宜中｜登入中繼</title>
+<style>
+body{font:17px/1.7 system-ui,sans-serif;color:#253243;background:#f6f5f4;border-top:5px solid #00396a;margin:0}
+main{background:white;margin:10vh auto;width:min(90%,470px);box-sizing:border-box;border:1px solid #dde1e6;padding:26px;border-radius:12px}
+h1{font-size:22px;color:#00396a;margin:0}small{color:#586a79}p{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main><small>國立宜蘭高中　｜　登入測試 alpha2</small>
+<h1 id="heading">正在返回測試站</h1><p id="status">請勿重新整理或複製網址。</p>
+<noscript>瀏覽器未開啟 JavaScript，無法完成登入。請關閉此分頁。</noscript></main>
+<script>
+'use strict';
+(function(){
+  // 此網址會公開。絕對不要放入密鑰、試算表 ID 或個人資訊。
+  const target='https://script.google.com/macros/s/AKfycbwVd_-N1OTzG9rg72zPLNXm-AhbGAqdilMH-h6lfTChVMKfX0F0CqvdbYot43L2oZ6Ifw/exec';
+  const report=(title,text)=>{
+    document.getElementById('heading').textContent=title;
+    document.getElementById('status').textContent=text;
+  };
+  try{
+    const q=new URLSearchParams(location.search);
+    const hasInput=!!(location.search||location.hash);
+    if(hasInput)history.replaceState(null,'',location.pathname);
+    if(window.self!==window.top||location.protocol!=='https:'||
+      !/^https:\/\/script\.google\.com\/(?:a\/macros\/[a-zA-Z0-9.-]+\/|macros\/)s\/[A-Za-z0-9_-]+\/exec$/.test(target)){
+      report('中繼頁尚未設定','請用離線設定工具產生 index.html，並以 HTTPS 開啟 GitHub Pages。');return;
+    }
+    if(!hasInput){
+      report('中繼頁已就緒','返回部署代號末 6 碼為 '+target.split('/').slice(-2)[0].slice(-6)+'。請從原本的 GAS /exec 網址開始登入。');return;
+    }
+    const state=q.get('state');
+    const invalid=()=>report('無法核對登入要求','請關閉本頁，從原本的測試站重新登入。');
+    if(q.getAll('state').length!==1||!/^[a-f0-9-]{72}$/i.test(state))return invalid();
+    const result={state};
+    if(q.has('error')&&!q.has('code')&&q.getAll('error').length===1)result.error='cancelled';
+    else if(!q.has('error')&&q.getAll('code').length===1&&/^[\x21-\x7e]{1,4096}$/.test(q.get('code')))result.code=q.get('code');
+    else return invalid();
+    // 僅轉交一次性授權結果，不沿用 authuser、hd、scope、其他查詢參數或任何外來目標。
+    const fragment=btoa(JSON.stringify(result)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+    location.replace(target+'#ylsh2.'+fragment);
+  }catch(_){report('無法安全返回','請關閉本頁，從原本的測試站重新登入。');}
+})();
+</script>
+</body>
+</html>
